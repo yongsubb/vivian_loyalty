@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: vivian-loyalty
+    env: static
+    plan: free
+    autoDeploy: true
+    buildCommand: echo "Pre-built Flutter web app"
+    staticPublishPath: public
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
