@@ -18,16 +18,14 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _memberNumberController = TextEditingController();
-  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   final ApiService _api = ApiService();
   bool _loading = false;
   String? _error;
 
   @override
   void dispose() {
-    _memberNumberController.dispose();
-    _phoneController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
@@ -38,8 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _loading = true);
 
     final res = await _api.requestOtp(
-      memberNumber: _memberNumberController.text.trim(),
-      phone: _phoneController.text.trim(),
+      email: _emailController.text.trim(),
       channel: 'email',
     );
 
@@ -51,8 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final otpRef = res.data?.otpRef;
     if (res.success && otpRef != null && otpRef.trim().isNotEmpty) {
-      final memberNumber = _memberNumberController.text.trim();
-      final phone = _phoneController.text.trim();
+      final email = _emailController.text.trim();
       final expires = res.data?.expiresInSeconds;
       final devOtp = res.data?.devOtp;
       final channel = res.data?.channel;
@@ -61,8 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => OtpVerifyScreen(
-            memberNumber: memberNumber,
-            phone: phone,
+            email: email,
             initialOtpRef: otpRef,
             initialExpiresInSeconds: expires,
             initialDevOtp: devOtp,
@@ -152,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       const SizedBox(height: 24),
 
-                      // ── Brand icon on gradient ──
+                      // ── Brand logo ──
                       Container(
                         width: 80,
                         height: 80,
@@ -164,10 +159,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: 1.5,
                           ),
                         ),
-                        child: const Icon(
-                          Icons.card_giftcard_rounded,
-                          size: 40,
-                          color: Colors.white,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: Image.asset(
+                            'assets/vivian-loyalty-icon.png',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -238,40 +235,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 const SizedBox(height: 24),
 
-                                // Member number
+                                // Email
                                 TextFormField(
-                                  controller: _memberNumberController,
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
                                   enabled: !_loading,
                                   decoration: InputDecoration(
-                                    labelText: 'Member Number',
-                                    hintText: 'Enter your member number',
+                                    labelText: 'Email Address',
+                                    hintText: 'Enter your registered email',
                                     prefixIcon: const Icon(
-                                      Icons.badge_outlined,
-                                    ),
-                                    fillColor: AppColors.secondary.withValues(
-                                      alpha: 0.45,
-                                    ),
-                                  ),
-                                  textInputAction: TextInputAction.next,
-                                  validator: (v) {
-                                    if (v == null || v.trim().isEmpty) {
-                                      return 'Member number is required';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                                const SizedBox(height: 16),
-
-                                // Phone number
-                                TextFormField(
-                                  controller: _phoneController,
-                                  keyboardType: TextInputType.phone,
-                                  enabled: !_loading,
-                                  decoration: InputDecoration(
-                                    labelText: 'Phone Number',
-                                    hintText: '11-12 digits',
-                                    prefixIcon: const Icon(
-                                      Icons.phone_outlined,
+                                      Icons.email_outlined,
                                     ),
                                     fillColor: AppColors.secondary.withValues(
                                       alpha: 0.45,
@@ -284,12 +257,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                   validator: (v) {
                                     final value = (v ?? '').trim();
                                     if (value.isEmpty) {
-                                      return 'Phone number is required';
+                                      return 'Email address is required';
                                     }
                                     if (!RegExp(
-                                      r'^\d{11,12}$',
+                                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
                                     ).hasMatch(value)) {
-                                      return 'Phone must be 11-12 digits only';
+                                      return 'Enter a valid email address';
                                     }
                                     return null;
                                   },
@@ -413,8 +386,7 @@ class _LoginScreenState extends State<LoginScreen> {
 // ═══════════════════════════════════════════════════════════════
 
 class OtpVerifyScreen extends StatefulWidget {
-  final String memberNumber;
-  final String phone;
+  final String email;
   final String initialOtpRef;
   final int? initialExpiresInSeconds;
   final String? initialDevOtp;
@@ -423,8 +395,7 @@ class OtpVerifyScreen extends StatefulWidget {
 
   const OtpVerifyScreen({
     super.key,
-    required this.memberNumber,
-    required this.phone,
+    required this.email,
     required this.initialOtpRef,
     this.initialExpiresInSeconds,
     this.initialDevOtp,
@@ -476,8 +447,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     });
 
     final res = await _api.requestOtp(
-      memberNumber: widget.memberNumber,
-      phone: widget.phone,
+      email: widget.email,
       channel: _channel,
     );
 
@@ -511,8 +481,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     setState(() => _loading = true);
 
     final res = await _api.login(
-      memberNumber: widget.memberNumber,
-      phone: widget.phone,
+      email: widget.email,
       otpRef: _otpRef,
       otpCode: _otpController.text.trim(),
     );
@@ -759,8 +728,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
                                     });
 
                                     final res = await _api.requestOtp(
-                                      memberNumber: widget.memberNumber,
-                                      phone: widget.phone,
+                                      email: widget.email,
                                       channel: 'sms',
                                     );
 
@@ -793,7 +761,7 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
                           onPressed: _loading
                               ? null
                               : () => Navigator.of(context).pop(),
-                          child: const Text('Change member details'),
+                          child: const Text('Change email address'),
                         ),
                       ],
                     ),

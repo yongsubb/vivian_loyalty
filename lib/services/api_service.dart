@@ -95,8 +95,7 @@ class ApiService {
   }
 
   Future<ApiResponse<OtpRequestData>> requestOtp({
-    required String memberNumber,
-    required String phone,
+    required String email,
     String channel = 'email',
   }) async {
     try {
@@ -104,8 +103,7 @@ class ApiService {
         _uri('/loyalty/app/request-otp'),
         headers: _headers(auth: false),
         body: jsonEncode({
-          'member_number': memberNumber,
-          'phone': phone,
+          'email': email,
           'channel': channel,
         }),
       );
@@ -157,8 +155,7 @@ class ApiService {
   }
 
   Future<ApiResponse<LoyaltyMember>> login({
-    required String memberNumber,
-    required String phone,
+    required String email,
     required String otpRef,
     required String otpCode,
   }) async {
@@ -167,8 +164,7 @@ class ApiService {
         _uri('/loyalty/app/login'),
         headers: _headers(auth: false),
         body: jsonEncode({
-          'member_number': memberNumber,
-          'phone': phone,
+          'email': email,
           'otp_ref': otpRef,
           'otp_code': otpCode,
         }),
